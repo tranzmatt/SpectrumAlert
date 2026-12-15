@@ -125,13 +125,13 @@ The dashboard monitoring loop captures 256k complex samples per iteration in a
 worker thread. It computes a Welch PSD with `nperseg=1024`:
 
 $$
-\hat{P}(f_k) = \frac{1}{M}\sum_{m=1}^{M} \left| \mathrm{FFT}\{x_m[n]w[n]\} \right|^2
+\hat{P}(f_k) = \frac{1}{M}\sum_{m=1}^{M} \left| \mathrm{FFT}(x_m[n]w[n]) \right|^2
 $$
 
 and converts it to dBFS:
 
 $$
-P_{\mathrm{dBFS}}[k] = 10\log_{10}\!\left(\max(\hat{P}[k], 10^{-12})\right).
+P_{\mathrm{dBFS}}[k] = 10\log_{10}\left(\max(\hat{P}[k], 10^{-12})\right).
 $$
 
 The actual tuner sample rate is read back after configuration because the
@@ -172,10 +172,10 @@ mixed with the 2-feature lite mode.
 
 ### 4.1 Windowing and power spectrum
 
-For an IQ capture \(x[n]\) of length \(N\), the detector forms:
+For an IQ capture $x[n]$ of length $N$, the detector forms:
 
 $$
-x_w[n] = x[n]\,w[n], \qquad
+x_w[n] = x[n] w[n], \qquad
 w[n] = \tfrac{1}{2}\left(1-\cos\frac{2\pi n}{N-1}\right)
 $$
 
@@ -184,7 +184,7 @@ and computes the shifted periodogram:
 $$
 P[k] = \left|\sum_{n=0}^{N-1} x_w[n]e^{-j2\pi kn/N}\right|^2,
 \qquad
-k \in \{-N/2,\dots,N/2-1\}.
+k \in [-N/2,\dots,N/2-1].
 $$
 
 A 3-bin boxcar is used for gating decisions to reduce single-bin variance. Anomaly
@@ -198,7 +198,7 @@ quietest 15% of bins (minimum four bins):
 
 $$
 B = \frac{1}{|Q|}\sum_{k\in Q}P[k],
-\qquad Q = \text{lowest } 15\% \text{ of } P[k].
+\qquad Q = \text{lowest } 15\text{ percent of } P[k].
 $$
 
 This keeps wideband emitters from raising the reference floor: if a 200 kHz
@@ -221,19 +221,19 @@ separately from the notch to survive small FFT sizes.
 
 ### 4.4 Peak location and sub-bin frequency
 
-The peak bin is \(k^*=\arg\max_k P[k]\). Parabolic interpolation around the
+The peak bin is $k^{\ast}=\arg\max_k P[k]$. Parabolic interpolation around the
 three bins around the peak gives a fractional offset:
 
 $$
 \delta = \frac{1}{2}\frac{\alpha-\gamma}{\alpha-2\beta+\gamma},
 \qquad
-\alpha=P[k^*-1],\ \beta=P[k^*],\ \gamma=P[k^*+1],
+\alpha=P[k^{\ast}-1], \beta=P[k^{\ast}], \gamma=P[k^{\ast}+1],
 $$
 
-clamped to \([-0.5,0.5]\). The reported frequency is:
+clamped to $[-0.5,0.5]$. The reported frequency is:
 
 $$
-\hat{f} = f_c + (k^*+\delta)\Delta f,
+\hat{f} = f_c + (k^{\ast}+\delta)\Delta f,
 \qquad
 \Delta f = \frac{f_s}{N}.
 $$
@@ -244,22 +244,22 @@ corrected.
 
 ### 4.5 SNR score
 
-Let \(B\) be the noise floor in linear power. The detector forms:
+Let $B$ be the noise floor in linear power. The detector forms:
 
 $$
-\mathrm{SNR_{dB}} = 10\log_{10}\frac{P[k^*]}{B}
+\mathrm{SNR_{dB}} = 10\log_{10}\frac{P[k^{\ast}]}{B}
 $$
 
 and maps it to a bounded confidence score:
 
 $$
-s = \mathrm{clamp}\!\left(\frac{\mathrm{SNR_{dB}}-3}{20},0,1\right).
+s = \mathrm{clamp}\left(\frac{\mathrm{SNR_{dB}}-3}{20},0,1\right).
 $$
 
 Thus 3 dB maps to 0, 23 dB maps to 1. The score is thresholded with the
 configured `anomaly_threshold` (default class value 0.7; the web monitoring
 configuration typically supplies 0.8). Strict mode additionally requires
-\(\mathrm{SNR_{dB}}\ge15\) dB for scores within 0.05 of the threshold.
+$\mathrm{SNR_{dB}}\ge15$ dB for scores within 0.05 of the threshold.
 
 When a reference gain is configured, the reported peak level is adjusted:
 
@@ -314,8 +314,8 @@ width, sample rate and all active gate settings.
 
 ### 4.8 Complexity and limitations
 
-The detector is dominated by one FFT and a few linear scans: \(O(N\log N)\)
-time and \(O(N)\) memory for \(N\) IQ samples. It estimates narrowband peaks;
+The detector is dominated by one FFT and a few linear scans: $O(N\log N)$
+time and $O(N)$ memory for $N$ IQ samples. It estimates narrowband peaks;
 a wideband emitter may be detected at its strongest bin only when its peak
 still clears the prominence and neighbour-support gates. It is not a cyclostationary
 classifier and cannot infer modulation type from a single narrow peak beyond
@@ -327,26 +327,26 @@ the bandwidth-shape heuristic.
 
 ### 5.1 Full mode: 12 features
 
-For IQ samples \(x[n]\) and amplitude \(A[n]=|x[n]|\):
+For IQ samples $x[n]$ and amplitude $A[n]=|x[n]|$:
 
 | # | Feature | Definition | Rationale |
 | --- | --- | --- | --- |
-| 1 | `mean_amplitude` | \(\frac{1}{N}\sum A[n]\) | Activity / gain level |
-| 2 | `std_amplitude` | \(\sqrt{\frac{1}{N}\sum(A[n]-\bar A)^2}\) | Envelope variation |
-| 3 | `mean_fft_magnitude` | \(\frac{1}{N}\sum |\mathrm{FFT}(x w)|\) | Spectral magnitude scale |
+| 1 | `mean_amplitude` | $\frac{1}{N}\sum A[n]$ | Activity / gain level |
+| 2 | `std_amplitude` | $\sqrt{\frac{1}{N}\sum(A[n]-\bar A)^2}$ | Envelope variation |
+| 3 | `mean_fft_magnitude` | $\frac{1}{N}\sum \lvert\mathrm{FFT}(x w)\rvert$ | Spectral magnitude scale |
 | 4 | `std_fft_magnitude` | standard deviation of FFT magnitude | Spectral contrast |
-| 5 | `skew_amplitude` | \(\mathbb E[(A-\bar A)^3]/\sigma_A^3\) | Envelope asymmetry |
-| 6 | `kurt_amplitude` | \(\mathbb E[(A-\bar A)^4]/\sigma_A^4-3\) | Impulsiveness |
-| 7 | `phase_resultant` | \(\left|\mathbb E[e^{j(\phi[n+1]-\phi[n])}]\right|\) | Carrier coherence on differential phase |
-| 8 | `phase_circvar` | \(1-\text{phase\_resultant}\) | Circular phase dispersion |
-| 9 | `cyclo_autocorr` | lag-1 autocorrelation of \(A[n]\) | Envelope memory |
-| 10 | `spectral_entropy` | \(-\sum_k p_k\log_2 p_k,\ p_k=P[k]/\sum P\) | Flatness / occupied bandwidth |
-| 11 | `papr_db` | \(10\log_{10}(\max A^2/\bar A^2)\) | Peak-to-average envelope |
+| 5 | `skew_amplitude` | $\mathbb E[(A-\bar A)^3]/\sigma_A^3$ | Envelope asymmetry |
+| 6 | `kurt_amplitude` | $\mathbb E[(A-\bar A)^4]/\sigma_A^4-3$ | Impulsiveness |
+| 7 | `phase_resultant` | $\lvert\mathbb E[e^{j(\phi[n+1]-\phi[n])}]\rvert$ | Carrier coherence on differential phase |
+| 8 | `phase_circvar` | $1-\text{phase resultant}$ | Circular phase dispersion |
+| 9 | `cyclo_autocorr` | lag-1 autocorrelation of $A[n]$ | Envelope memory |
+| 10 | `spectral_entropy` | $-\sum_k p_k\log_2 p_k, p_k=P[k]/\sum P$ | Flatness / occupied bandwidth |
+| 11 | `papr_db` | $10\log_{10}(\max A^2/\bar A^2)$ | Peak-to-average envelope |
 | 12 | `band_energy_ratio` | energy in central 50% of bins / total | Concentration near centre |
 
 Differential phase is used rather than raw phase because the absolute phase of
-a noisy complex capture is approximately uniform on \([-\pi,\pi]\) regardless of
-signal structure. The first difference \(\phi[n+1]-\phi[n]\) is constant for a
+a noisy complex capture is approximately uniform on $[-\pi,\pi]$ regardless of
+signal structure. The first difference $\phi[n+1]-\phi[n]$ is constant for a
 coherent carrier and random for noise, so its resultant length is a meaningful
 discriminator.
 
@@ -401,8 +401,8 @@ $$
 ### 6.2 Isolation Forest
 
 The default model is an Isolation Forest (Liu, Ting and Zhou, 2008). It isolates
-points by random axis-aligned splits. For a point \(x\) in a forest of \(T\)
-trees with average path length \(E[h(x)]\):
+points by random axis-aligned splits. For a point $x$ in a forest of $T$
+trees with average path length $E[h(x)]$:
 
 $$
 s(x,n) = 2^{-\mathbb E[h(x)]/c(n)},
@@ -419,7 +419,7 @@ holdout when at least 20 rows are available.
 ### 6.3 One-Class SVM
 
 The web endpoint also supports a One-Class SVM (Schölkopf et al., 2001) with an
-RBF kernel and \(\nu=\text{contamination}\). It learns a boundary enclosing the
+RBF kernel and $\nu=\text{contamination}$. It learns a boundary enclosing the
 normal feature distribution. It is useful for small, clean normal datasets, but
 the kernel boundary is sensitive to feature scaling and contamination.
 
@@ -428,10 +428,10 @@ the kernel boundary is sensitive to feature scaling and contamination.
 The autoencoder option uses a scikit-learn `MLPRegressor` trained to minimize:
 
 $$
-\mathcal L(\theta) = \frac{1}{N}\sum_{i=1}^{N}\left\|x_i - f_\theta(x_i)\right\|_2^2.
+\mathcal L(\theta) = \frac{1}{N}\sum_{i=1}^{N}\left\lVert x_i - f_\theta(x_i)\right\rVert_2^2.
 $$
 
-The hidden layer sizes are \(F/2\), \(F/4\), \(F/2\) for \(F\) feature columns,
+The hidden layer sizes are $F/2$, $F/4$, $F/2$ for $F$ feature columns,
 with `max_iter=epochs`. At inference the reconstruction error is the anomaly
 score. It is a deterministic small network, not a deep sequence model, and
 should be retrained when the receiver chain or feature definition changes.
@@ -440,11 +440,11 @@ should be retrained when the receiver chain or feature definition changes.
 
 The web endpoint reports evaluation only when ground-truth labels exist:
 
-\[
+$$
 \mathrm{accuracy} = \frac{1}{N}\sum_i \mathbb 1[\hat y_i=y_i],
-\]
+$$
 
-where model output \(1\) is normal and \(-1\) is anomaly. Without labels, the
+where model output $1$ is normal and $-1$ is anomaly. Without labels, the
 system reports no accuracy and no confidence rather than fabricating one. The
 CLI use case reports a holdout anomaly rate from the model's own scores.
 
@@ -484,23 +484,23 @@ excluded because it depends on receiver gain, antenna and distance.
 
 ### 7.2 The 12 fingerprint features
 
-Let \(A[n]=|x[n]|\), \(\phi[n]=\arg x[n]\), \(P=10\log_{10}|X(f)|^2\) (using the
+Let $A[n]=|x[n]|$, $\phi[n]=\arg x[n]$, $P=10\log_{10}|X(f)|^2$ (using the
 capture's FFT/window):
 
 | Feature | Definition |
 | --- | --- |
-| `envelope_cv` | \(\sigma_A/\bar A\) |
-| `envelope_skew` | standardised third moment of \(A\) |
-| `envelope_kurtosis` | excess standardised fourth moment of \(A\) |
-| `moment3_complex` | \(|E[x^3]| / (E[|x|^2])^{3/2}\) |
-| `moment4_complex` | \(|E[x^4]| / (E[|x|^2])^2\) |
-| `rise_rate` | mean positive envelope step / \(\bar A\) |
-| `fall_rate` | mean negative step magnitude / \(\bar A\) |
-| `lag1_correlation` | normalised lag-1 autocorrelation of \(A\) |
-| `occupied_fraction` | fraction of bins with \(P_k \ge 0.01\sum P\) |
+| `envelope_cv` | $\sigma_A/\bar A$ |
+| `envelope_skew` | standardised third moment of $A$ |
+| `envelope_kurtosis` | excess standardised fourth moment of $A$ |
+| `moment3_complex` | $\lvert E[x^3]\rvert / (E[\lvert x\rvert^2])^{3/2}$ |
+| `moment4_complex` | $\lvert E[x^4]\rvert / (E[\lvert x\rvert^2])^2$ |
+| `rise_rate` | mean positive envelope step / $\bar A$ |
+| `fall_rate` | mean negative step magnitude / $\bar A$ |
+| `lag1_correlation` | normalised lag-1 autocorrelation of $A$ |
+| `occupied_fraction` | fraction of bins with $P_k \ge 0.01\sum P$ |
 | `spectral_rolloff` | normalised frequency at 95% cumulative spectral energy |
 | `spectral_centroid` | energy-weighted spectral centroid / span |
-| `peak_to_mean_db` | \(10\log_{10}(\overline{|x|^2}/\max A^2)\), negative crest factor |
+| `peak_to_mean_db` | $10\log_{10}(\overline{\lvert x\rvert^2}/\max A^2)$, negative crest factor |
 
 The complex moments respond to power-amplifier compression that the envelope
 statistics lose because they discard phase. Their magnitude is used rather than
@@ -509,16 +509,16 @@ the real part so arbitrary carrier rotation does not change the signature.
 ### 7.3 Burst averaging
 
 A single capture contains one receiver noise realisation. The capture service
-requests \(B=4\) short captures (16,384 samples each by default), reusing one open
+requests $B=4$ short captures (16,384 samples each by default), reusing one open
 local dongle handle for the whole burst. For each capture it extracts a vector
-\(v^{(b)}\), then forms:
+$v^{(b)}$, then forms:
 
-\[
+$$
 \bar v_j = \frac{1}{B}\sum_{b=1}^{B}v_j^{(b)},
 \qquad
 \sigma_j^{\mathrm{within}} =
 \sqrt{\frac{1}{B-1}\sum_{b=1}^{B}(v_j^{(b)}-\bar v_j)^2}.
-\]
+$$
 
 The mean is the observation signature. The within-burst spread is recorded with
 the library entry and tells the matcher which features are unstable on that
@@ -526,24 +526,24 @@ transmitter.
 
 ### 7.4 Matching distance
 
-For a library of entries \(e\), each feature has a comparison scale:
+For a library of entries $e$, each feature has a comparison scale:
 
-\[
-s_j = \max\!\left(
+$$
+s_j = \max\left(
 \sqrt{\sigma_{j,\text{between}}^2 + (\bar\sigma_{j,\text{within}})^2},
-\ \max(10^{-9},\,0.02\max_e|e_j|)
+ \max(10^{-9}, 0.02\max_e|e_j|)
 \right).
-\]
+$$
 
-The between term is the variance of feature \(j\) across library entries. The
+The between term is the variance of feature $j$ across library entries. The
 within term is the mean spread of that feature within each enrolled transmitter.
 A feature that varies mostly within a transmitter is down-weighted.
 
 The distance is the scaled root-mean-square difference:
 
-\[
-d(a,b) = \min\!\left(1,\sqrt{\frac{1}{|F'|}\sum_{j\in F'} \left(\frac{a_j-b_j}{s_j}\right)^2}\right),
-\]
+$$
+d(a,b) = \min\left(1,\sqrt{\frac{1}{|F'|}\sum_{j\in F'} \left(\frac{a_j-b_j}{s_j}\right)^2}\right),
+$$
 
 where one worst feature is trimmed when there are at least eight usable features.
 This protects against a near-cancelling moment being numerically unstable for a
@@ -567,8 +567,8 @@ as evidence.
 
 ### 7.6 Complexity and limitations
 
-Extraction is \(O(N\log N)\) due to one FFT per burst plus linear moment passes.
-Matching is \(O(LF)\) for \(L\) library entries and \(F\) features. The dominant
+Extraction is $O(N\log N)$ due to one FFT per burst plus linear moment passes.
+Matching is $O(LF)$ for $L$ library entries and $F$ features. The dominant
 real-world cost is receiver I/O, which is why burst capture reuses one open
 handle.
 
@@ -587,24 +587,24 @@ hardware chain changes.
 
 ### 8.1 RSSI-to-distance model
 
-For receiver reading \(r_i\) in dBFS, the inverse log-distance model is:
+For receiver reading $r_i$ in dBFS, the inverse log-distance model is:
 
-\[
+$$
 d_i = 10^{\frac{P_0-r_i}{10n}},
-\]
+$$
 
-clamped to \([0.5, 500]\,\mathrm{km}\). Here \(P_0\) is the reference level at
-1 m and \(n\) is the path-loss exponent. Defaults are band-dependent:
+clamped to $[0.5, 500]$ km. Here $P_0$ is the reference level at
+1 m and $n$ is the path-loss exponent. Defaults are band-dependent:
 
-| Band | \(n\) | \(P_0\) |
+| Band | $n$ | $P_0$ |
 | --- | --- | --- |
 | < 100 MHz | 3.2 | −35 dBm |
 | 100–300 MHz | 3.0 | −40 dBm |
 | 300–1000 MHz | 3.5 | −45 dBm |
 | > 1000 MHz | 4.0 | −50 dBm |
 
-Because RTL-SDR readings are dBFS, \(P_0\) is a model parameter rather than an
-absolute calibration. `geo fit-ple` fits \(n\) and \(P_0\) from known transmitter
+Because RTL-SDR readings are dBFS, $P_0$ is a model parameter rather than an
+absolute calibration. `geo fit-ple` fits $n$ and $P_0$ from known transmitter
 positions.
 
 ### 8.2 Receiver weighting
@@ -612,10 +612,10 @@ positions.
 Each anchor receives a weight combining source reliability, reading reliability
 and inverse distance:
 
-\[
+$$
 w_i = w_{\text{source}} \cdot \max(0.1,\min(1,r_i^{\text{reliability}}))
 \cdot \max(0.01,1/d_i).
-\]
+$$
 
 Nearer receivers have more influence and weak/fallback sources are explicitly
 down-weighted. A manual RSSI override is accepted as an observation but is
@@ -625,22 +625,22 @@ labelled and excluded from normal fingerprinting/training paths.
 
 The objective is a weighted Huber loss over distance-circle residuals:
 
-\[
-J(\mathbf x) = \sum_i w_i\,\rho_\delta\!\left(\|\mathbf x-\mathbf p_i\|-d_i\right)
-+ \lambda\,\|\mathbf x-\mathbf x_0\|^2
-\]
+$$
+J(\mathbf x) = \sum_i w_i \rho_\delta\left(\lVert\mathbf x-\mathbf p_i\rVert-d_i\right)
++ \lambda \lVert\mathbf x-\mathbf x_0\rVert^2
+$$
 
-where the last term is active only when \(K<3\), and:
+where the last term is active only when $K<3$, and:
 
-\[
+$$
 \rho_\delta(e) =
 \begin{cases}
 \tfrac12 e^2, & |e|\le\delta\\
 \delta(|e|-\tfrac12\delta), & |e|>\delta
 \end{cases}
-\]
+$$
 
-The transition is \(\delta=\max(0.5d_i,0.1\,S,100\,\mathrm m)\), where \(S\) is
+The transition is $\delta=\max(0.5d_i,0.1 S, 100\mathrm{m})$, where $S$ is
 the receiver spread (minimum 1 km). This makes the fit robust to one
 multipath-faded receiver.
 
@@ -657,13 +657,13 @@ The solver has two stages:
 
 For the final position, each receiver gets:
 
-- distance residual \( \|\hat{\mathbf x}-\mathbf p_i\|-d_i\);
-- RSSI residual \(r_i - \hat r_i\), where
-  \(\hat r_i = P_0 - 10n\log_{10}\|\hat{\mathbf x}-\mathbf p_i\|\);
+- distance residual $\lVert\hat{\mathbf x}-\mathbf p_i\rVert-d_i$;
+- RSSI residual $r_i - \hat r_i$, where
+  $\hat r_i = P_0 - 10n\log_{10}\lVert\hat{\mathbf x}-\mathbf p_i\rVert$;
 - predicted and modelled distances.
 
 The confidence ellipse comes from the numerical Hessian of the objective at the
-optimum. Central differences with a \(10^{-4}\) degree step give the curvature
+optimum. Central differences with a $10^{-4}$ degree step give the curvature
 matrix; its inverse, scaled by the residual variance, yields the semi-major
 axis, semi-minor axis and orientation.
 
@@ -686,13 +686,13 @@ estimate and shown in the workspace fit summary and map popup.
 
 For the heatmap the system computes a coarse 36×36 grid:
 
-\[
-E_{ij} = \sum_k \left|\|\mathbf x_{ij}-\mathbf p_k\|-d_k\right|,
+$$
+E_{ij} = \sum_k \left|\lVert\mathbf x_{ij}-\mathbf p_k\rVert-d_k\right|,
 \qquad
-L_{ij} = \exp\!\left(-\frac{E_{ij}}{1.5\,\bar d}\right),
-\]
+L_{ij} = \exp\left(-\frac{E_{ij}}{1.5 \bar d}\right),
+$$
 
-then min-max normalises \(L\) for display. This is a presentation layer, not the
+then min-max normalises $L$ for display. This is a presentation layer, not the
 point estimate.
 
 ### 8.7 Calibration and path-loss fitting
@@ -700,19 +700,19 @@ point estimate.
 Receiver offsets are estimated per frequency against known transmitters:
 
 1. compute each receiver's deviation from the median level;
-2. reject observations outside \(3\times\mathrm{MAD}\) (minimum 6 dB);
+2. reject observations outside $3\times\mathrm{MAD}$ (minimum 6 dB);
 3. clamp the applied offset to ±20 dB.
 
 The path-loss exponent is fitted by weighted least squares on
-\(\log_{10}(d)\):
+$\log_{10}(d)$:
 
-\[
+$$
 \ln \text{loss} = P_0 - 10n\log_{10}d.
-\]
+$$
 
 Iterative MAD rejection removes multipath outliers; physically implausible
-\(n\) outside 1.5–4.5 or non-negative slopes fall back to band defaults with an
-explicit warning. The returned fit includes \(R^2\), residuals and used/rejected
+$n$ outside 1.5–4.5 or non-negative slopes fall back to band defaults with an
+explicit warning. The returned fit includes $R^2$, residuals and used/rejected
 flags.
 
 ### 8.8 Limitations
@@ -724,7 +724,7 @@ flags.
   dominate distance estimates.
 - A single-band fit cannot separate antenna pattern from path loss; fitting the
   exponent requires observations at multiple distances.
-- The default \(P_0\) and \(n\) are priors, not universal constants. Field entry
+- The default $P_0$ and $n$ are priors, not universal constants. Field entry
   into `geo fit-ple` and `geo calibrate` matters.
 
 ---
