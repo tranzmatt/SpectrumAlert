@@ -962,8 +962,13 @@ class SpectrumAlertWebApp:
                 elif model_type == "autoencoder":
                     # Simple neural network autoencoder
                     from sklearn.neural_network import MLPRegressor
+                    # Lite mode has two features; integer division produced a
+                    # zero-width hidden layer and scikit-learn rejected the
+                    # network. Keep every layer at least one neuron.
+                    hidden_half = max(1, len(feature_columns) // 2)
+                    hidden_quarter = max(1, len(feature_columns) // 4)
                     model = MLPRegressor(
-                        hidden_layer_sizes=(len(feature_columns)//2, len(feature_columns)//4, len(feature_columns)//2),
+                        hidden_layer_sizes=(hidden_half, hidden_quarter, hidden_half),
                         max_iter=epochs,
                         random_state=42
                     )
