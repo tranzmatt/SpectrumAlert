@@ -1,0 +1,19 @@
+digraph Fingerprint {
+    rankdir=TB;
+    graph [bgcolor="white", fontname="Helvetica", fontsize=12, nodesep=0.3, ranksep=0.35, pad=0.25];
+    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#94a3b8", penwidth=1.1, margin="0.11,0.08"];
+    edge [color="#64748b", arrowsize=0.55, penwidth=1.0, fontname="Helvetica", fontsize=9, fontcolor="#475569"];
+    rx [label="Receiver\nlocal RTL-SDR or rtl_tcp", fillcolor="#eff6ff"];
+    burst [label="Burst capture\nN short IQ bursts\none open handle for local SDR", fillcolor="#f8fafc"];
+    feat [label="Per burst: 12 features\nenvelope statistics · moments\nrise/fall · spectral shape", fillcolor="#f8fafc"];
+    avg [label="Mean signature + spread\nsuppress receiver noise realisation", fillcolor="#f8fafc"];
+    lib [label="Reference library\nknown transmitter signatures", fillcolor="#f8fafc"];
+    scale [label="Library-relative scales\nbetween + within variance\nrelative floor 2%", fillcolor="#fef3c7"];
+    dist [label="Scaled RMS distance\ndrop worst dimension if ≥ 8 features", fillcolor="#fef3c7"];
+    decision [label="Decision\naccept threshold 0.5\nseparation 0.12", shape=diamond, fillcolor="#fff7ed"];
+    id [label="identified / ambiguous\nindeterminate / no-match\nunknown", fillcolor="#dcfce7"];
+    out [label="Verdict + evidence\ncandidate distances · library size", fillcolor="#dcfce7"];
+
+    rx -> burst -> feat -> avg -> scale -> dist -> decision -> id -> out;
+    lib -> scale; lib -> out;
+}

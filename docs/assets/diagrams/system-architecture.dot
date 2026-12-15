@@ -1,0 +1,18 @@
+digraph Architecture {
+    rankdir=TB;
+    graph [bgcolor="white", fontname="Helvetica", fontsize=13, nodesep=0.4, ranksep=0.45, pad=0.25];
+    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=12, color="#94a3b8", penwidth=1.2, margin="0.18,0.11", width=5.0];
+    edge [color="#64748b", arrowsize=0.65, penwidth=1.2, fontname="Helvetica", fontsize=10, fontcolor="#475569"];
+
+    delivery [label="Delivery layer\nTyper CLI · FastAPI dashboard / REST / WebSocket · headless services\nDocker profiles", fillcolor="#eff6ff"];
+    apps [label="Application use cases\nspectrum monitoring · anomaly detection · geolocation · calibration\nmodel training", fillcolor="#ecfeff"];
+    core [label="Core domain and services\ndomain models · spectrum analysis · feature extraction · propagation\ntriangulation · fingerprinting · calibration and path-loss fitting", fillcolor="#eef2ff"];
+    infra [label="Infrastructure adapters\nRTL-SDR interface · rtl_tcp client · scanner and device locks\natomic data storage · MQTT publisher · system monitor", fillcolor="#f0fdf4"];
+    state [label="Persistent state and configuration\ndata/ (spectrum · features · anomalies) · models/ · config/ · receivers.json\ncalibration.json · fingerprints.json", fillcolor="#f1f5f9"];
+
+    delivery -> apps [label="REST / WebSocket / CLI calls"];
+    apps -> core [label="use-case orchestration"];
+    core -> infra [label="ports / protocols"];
+    infra -> state [label="read / write"];
+    state -> core [label="load", style=dashed];
+}

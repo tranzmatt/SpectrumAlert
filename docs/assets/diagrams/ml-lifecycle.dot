@@ -1,0 +1,19 @@
+digraph ML {
+    rankdir=TB;
+    graph [bgcolor="white", fontname="Helvetica", fontsize=12, nodesep=0.3, ranksep=0.34, pad=0.22];
+    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#94a3b8", penwidth=1.1, margin="0.13,0.085", width=3.5];
+    edge [color="#64748b", arrowsize=0.55, penwidth=1.0, fontname="Helvetica", fontsize=9, fontcolor="#475569"];
+    monitor [label="Monitoring session\nSpectrumData + IQ", fillcolor="#eff6ff"];
+    feature [label="FeatureExtractor\nfull: 12 · lite: 2", fillcolor="#f8fafc"];
+    save [label="FeatureVector CSV\nper mode / day", fillcolor="#f8fafc"];
+    split [label="Load training data\nmode filter · day window\n≥ 10 complete rows", fillcolor="#f8fafc"];
+    prep [label="Prepare feature matrix\ndrop identifiers / incomplete rows\nStandardScaler", fillcolor="#f8fafc"];
+    model [label="Fit model\nIsolation Forest · One-Class SVM\nAutoencoder", fillcolor="#fef3c7"];
+    eval [label="Evaluate\nholdout / labels if present\nscore · anomaly rate", fillcolor="#f8fafc"];
+    artifact [label="Persist artifact\nmodel + scaler + feature columns", fillcolor="#ede9fe"];
+    deploy [label="Test / deploy\nactive model selection", fillcolor="#ede9fe"];
+    infer [label="Runtime inference\nfeature vector → anomaly score", fillcolor="#dcfce7"];
+    monitor -> feature -> save -> split -> prep -> model -> eval -> artifact -> deploy -> infer;
+    model -> eval [style=dashed, label="holdout"];
+    infer -> monitor [style=dashed, label="feedback"];
+}

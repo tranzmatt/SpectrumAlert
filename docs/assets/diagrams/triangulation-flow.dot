@@ -1,0 +1,22 @@
+digraph Triangulation {
+    rankdir=TB;
+    graph [bgcolor="white", fontname="Helvetica", fontsize=12, nodesep=0.3, ranksep=0.35, pad=0.25];
+    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#94a3b8", penwidth=1.1, margin="0.11,0.08"];
+    edge [color="#64748b", arrowsize=0.55, penwidth=1.0, fontname="Helvetica", fontsize=9, fontcolor="#475569"];
+    readings [label="Enabled receivers\nRSSI at target frequency", fillcolor="#eff6ff"];
+    validate [label="Validate / weight readings\nsource reliability · manual override excluded", fillcolor="#f8fafc"];
+    cleanup [label="Calibration offset\noffset(receiver, freq)", fillcolor="#f8fafc"];
+    path [label="Log-distance model\nd = 10^((P0 − RSSI) / (10·n))", fillcolor="#f8fafc"];
+    box [label="Bounding box around receivers\npad ≥ 1.5 × spread", fillcolor="#f8fafc"];
+    grid [label="4-pass vector grid\n45 × 45 cells each", fillcolor="#fef3c7"];
+    huber [label="Huber objective\nΣ wᵢ · Huber(||x−pᵢ|| − dᵢ)", fillcolor="#fef3c7"];
+    grad [label="Gradient descent\nArmijo backtracking\n120 iterations max", fillcolor="#fef3c7"];
+    resid [label="Residuals per receiver\nmeasured − predicted dB\ndistance residual", fillcolor="#e0f2fe"];
+    ellipse [label="Hessian / confidence ellipse\nspread ratio · error", fillcolor="#e0f2fe"];
+    grid2 [label="36 × 36 likelihood surface\nexp(−L1 error / 1.5·typical)", fillcolor="#e0f2fe"];
+    quality [label="Quality grading\nRMS · consensus outlier · ellipse\n2-receiver warning", fillcolor="#dcfce7"];
+    out [label="PositionEstimate\nlat/lon · uncertainty · ellipse · quality", fillcolor="#dcfce7"];
+
+    readings -> validate -> cleanup -> path -> box -> grid -> huber -> grad -> resid;
+    grad -> ellipse; grad -> grid2; resid -> quality -> out; ellipse -> quality; grid2 -> out;
+}
