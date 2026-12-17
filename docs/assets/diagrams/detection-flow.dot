@@ -1,0 +1,31 @@
+digraph Detection {
+    rankdir=TB;
+    graph [bgcolor="white", fontname="Helvetica", fontsize=12, nodesep=0.25, ranksep=0.30, pad=0.2];
+    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#94a3b8", penwidth=1.1, margin="0.10,0.07"];
+    edge [color="#64748b", arrowsize=0.55, penwidth=1.0, fontname="Helvetica", fontsize=9, fontcolor="#475569"];
+    start [label="IQ capture\nx[0..N-1]", fillcolor="#eff6ff"];
+    win [label="Hann window\nxw[n] = x[n] · w[n]", fillcolor="#f8fafc"];
+    fft [label="FFT + power shift\nP[k] = |FFT(xw)[k]|²", fillcolor="#f8fafc"];
+    floor [label="Noise floor\nmean of quietest 15% bins", fillcolor="#f8fafc"];
+    notch [label="Notch DC ±5 kHz\nand Nyquist edge ±10 kHz", fillcolor="#f8fafc"];
+    peak [label="Peak + parabolic interpolation\nf* = f[i] + δ·Δf", fillcolor="#f8fafc"];
+    score [label="SNR score\ns = clamp((SNR − 3)/20, 0, 1)", fillcolor="#fef3c7"];
+    g1 [label="SNR ≥ 8 dB?", shape=diamond, fillcolor="#fff7ed"];
+    g2 [label="prominence ≥ 6 dB?", shape=diamond, fillcolor="#fff7ed"];
+    g3 [label="non-flat capture?", shape=diamond, fillcolor="#fff7ed"];
+    g4 [label="neighbour support?", shape=diamond, fillcolor="#fff7ed"];
+    g5 [label="novel peak?", shape=diamond, fillcolor="#fff7ed"];
+    g6 [label="score ≥ threshold?", shape=diamond, fillcolor="#fff7ed"];
+    strictcheck [label="strictcheck borderline\ncheck SNR ≥ 15 dB", shape=diamond, fillcolor="#fff7ed"];
+    cls [label="classify by -3/-20 dB width\nFREQUENCY · BANDWIDTH · MODULATION · AMPLITUDE", fillcolor="#dcfce7"];
+    out [label="AnomalyDetection\nscore · severity · evidence", fillcolor="#dcfce7"];
+    drop [label="drop capture\n(no anomaly)", fillcolor="#fee2e2"];
+
+    start -> win -> fft -> floor -> notch -> peak -> score -> g1;
+    g1 -> g2 [label="yes"]; g2 -> g3 [label="yes"]; g3 -> g4 [label="yes"];
+    g4 -> g5 [label="yes"]; g5 -> g6 [label="yes"]; g6 -> strictcheck [label="yes"];
+    strictcheck -> cls [label="pass"]; cls -> out;
+    g1 -> drop [label="no"]; g2 -> drop [label="no"]; g3 -> drop [label="no"];
+    g4 -> drop [label="no"]; g5 -> drop [label="no"]; g6 -> drop [label="no"];
+    strictcheck -> drop [label="fail"];
+}

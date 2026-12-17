@@ -9,6 +9,10 @@
 
 ![SpectrumAlert dashboard](docs/assets/screenshots/dashboard-dark.png)
 
+**Deep technical write-up:** [Architecture, algorithms, detection, ML,
+fingerprinting and triangulation](https://github.com/Slayingripper/SpectrumAlert/wiki/Technical-Deep-Dive)
+· [source Markdown](docs/technical-deep-dive.md)
+
 SpectrumAlert turns an RTL-SDR (or several) into an operator console for RF work: live
 spectrum and waterfall views, SNR-based threat detection, multi-receiver
 triangulation, calibration, RF fingerprinting and model training. It runs as a
@@ -408,6 +412,7 @@ The full documentation is published in the
 - [Installation](https://github.com/Slayingripper/SpectrumAlert/wiki/Installation)
 - [Quick Start](https://github.com/Slayingripper/SpectrumAlert/wiki/Quick-Start)
 - [Web Dashboard](https://github.com/Slayingripper/SpectrumAlert/wiki/Web-Dashboard)
+- [Technical Deep Dive](https://github.com/Slayingripper/SpectrumAlert/wiki/Technical-Deep-Dive)
 - [Triangulation](https://github.com/Slayingripper/SpectrumAlert/wiki/Triangulation)
 - [CLI Reference](https://github.com/Slayingripper/SpectrumAlert/wiki/CLI-Reference)
 - [Docker](https://github.com/Slayingripper/SpectrumAlert/wiki/Docker)

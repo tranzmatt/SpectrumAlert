@@ -1,0 +1,38 @@
+digraph Pipeline {
+    rankdir=TB;
+    graph [bgcolor="white", fontname="Helvetica", fontsize=12, nodesep=0.28, ranksep=0.38, pad=0.22];
+    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10.5, color="#94a3b8", penwidth=1.1, margin="0.11,0.075"];
+    edge [color="#64748b", arrowsize=0.55, penwidth=1.0, fontname="Helvetica", fontsize=9, fontcolor="#475569"];
+
+    rf [label="RF source", fillcolor="#f1f5f9"];
+    rx [label="RTL-SDR / rtl_tcp\nmanual receiver", fillcolor="#eff6ff"];
+    acq [label="Acquisition\nrtl_power scan · IQ burst\nFFT / Welch", fillcolor="#eff6ff"];
+    spec [label="SpectrumData\nIQ + metadata", fillcolor="#ecfeff"];
+
+    detect [label="Anomaly detector\nnoise floor · gates · score", fillcolor="#fef3c7"];
+    alert [label="AnomalyDetection\nfrequency · severity · evidence", fillcolor="#fef9c3"];
+
+    feats [label="FeatureExtractor\nfull 12 · lite 2", fillcolor="#ede9fe"];
+    fcsv [label="FeatureVector CSV\nsplit by mode", fillcolor="#ede9fe"];
+    train [label="Model training\nIsolation Forest\nOne-Class SVM · Autoencoder", fillcolor="#ede9fe"];
+    model [label="Model artifact\nscaler + model", fillcolor="#ede9fe"];
+
+    fp [label="FingerprintExtractor\n12 scale-invariant features", fillcolor="#dcfce7"];
+    lib [label="Reference library\nmean + spread", fillcolor="#dcfce7"];
+    match [label="Signature matcher\nscaled RMS distance", fillcolor="#dcfce7"];
+
+    analysis [label="Spectral analysis\nnoise floor · target · reliability", fillcolor="#e0f2fe"];
+    tri [label="Triangulation\nRSSI → distance → Huber solve", fillcolor="#e0f2fe"];
+    fix [label="Position estimate\nlat/lon · ellipse · quality", fillcolor="#e0f2fe"];
+
+    store [label="DataStorage\ndata/ + models/", fillcolor="#f1f5f9"];
+    ui [label="Dashboard / CLI / MQTT", fillcolor="#f1f5f9"];
+
+    rf -> rx -> acq -> spec;
+    spec -> detect; detect -> alert;
+    spec -> feats; feats -> fcsv -> train -> model;
+    spec -> fp; fp -> lib -> match;
+    spec -> analysis; analysis -> tri -> fix;
+    alert -> store; fcsv -> store; model -> store; match -> store; fix -> store;
+    store -> ui;
+}
